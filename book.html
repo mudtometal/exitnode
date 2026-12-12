@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EXIT NODE</title>
+<meta name="description" content="DARKNET MARKETS VOL.1. The accidental aesthetics of darknet marketplaces. A book by EXIT NODE.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="EXIT NODE">
+<meta property="og:description" content="DARKNET MARKETS VOL.1">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://exitnode.cc/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* ONE COLUMN, ONE RHYTHM (mobile first)
+   - One typeface, one size: 11/15. The 15px line (u) is the only unit.
+   - One centred column, 23 lines wide, the same on every screen. Phone is the design; bigger screens just get more white.
+   - Two gaps only: 2 lines inside a block, 4 lines between blocks.
+   - Name centred on top. Then the CD, with title, price and the add to cart button centred under it,
+     the tracklist (lyrics open in place) and the listen links. */
+:root{
+  --bg:#ffffff; --fg:#262626; --hot:#d3304f;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --u:15px; --col:calc(var(--u)*23); --in:calc(var(--u)*2); --out:calc(var(--u)*4);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+/* the page is at least one screen tall and the footer sits at its bottom, so the year stays in one place on short pages */
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+main{flex:1 0 auto;display:flex;flex-direction:column}
+body[data-at="touch"] main,body[data-at="contact"] main,body[data-at="about"] main,body[data-at="thanks"] main{justify-content:center}
+/* checkout starts at a fixed height so the step row stays put while the steps below it change length */
+body[data-at="checkout"] [data-view="checkout"]{padding-top:var(--out)}   /* the newsletter sits in the middle of the screen */
+html,body{overflow-x:clip}
+body{background:var(--bg);color:var(--fg);font:400 11px/var(--u) var(--sans);letter-spacing:.01em;margin:0;
+  padding:calc(var(--in) + env(safe-area-inset-top,0px)) max(var(--u),env(safe-area-inset-right,0px)) calc(var(--in) + env(safe-area-inset-bottom,0px)) max(var(--u),env(safe-area-inset-left,0px))}
+html,body,a,button,.slider{cursor:url("/assets/cursor-dark.png") 12 12,auto}
+a,button{color:inherit;font:inherit;line-height:inherit;background:none;border:0;padding:0;text-decoration:none;text-align:left}
+/* hover: a solid block of the colour, text knocked out to the page white */
+/* touch: no grey tap flash; a tap shows the colour block at once (no fade) and holds it for a moment (.tap, set in script) */
+a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (hover:hover){ a,button{transition:background-color .18s ease,color .18s ease,box-shadow .18s ease,border-color .18s ease} }
+@media (hover:hover){ a:hover,button:hover{background:var(--hot);color:var(--bg);box-shadow:-5px 0 0 var(--hot),5px 0 0 var(--hot)} }
+a.tap,button.tap{background:var(--hot);color:var(--bg);box-shadow:-5px 0 0 var(--hot),5px 0 0 var(--hot)}
+:focus-visible{outline:1px solid var(--fg);outline-offset:3px}
+.u{text-decoration:underline;text-underline-offset:3px}
+p{margin:0}
+ol,ul{margin:0;padding:0;list-style:none}
+.stack{display:grid}
+
+main,footer{width:min(100%,var(--col));margin-inline:auto}
+
+/* masthead */
+.mast{display:grid;justify-content:center;text-align:center;margin-bottom:var(--out)}
+.mast .stack{justify-items:center}
+/* the name's hover hugs each line on its own, so the shorter line gets a shorter bar */
+@media (hover:hover){ .mast a:hover{background:none;box-shadow:none} }
+.mast a.tap{background:none;box-shadow:none}
+@media (hover:hover){ .mast a:hover span{background:var(--hot);box-shadow:-5px 0 0 var(--hot),5px 0 0 var(--hot)} }
+.mast a.tap span{background:var(--hot);box-shadow:-5px 0 0 var(--hot),5px 0 0 var(--hot)}
+
+/* views */
+[data-view]{display:none}
+body[data-at="shop"] [data-view="shop"],
+body[data-at="about"] [data-view="about"],
+body[data-at="contact"] [data-view="contact"],
+body[data-at="touch"] [data-view="touch"],
+body[data-at="thanks"] [data-view="thanks"],
+body[data-at="checkout"] [data-view="checkout"]{display:grid;animation:view .4s ease both}
+@keyframes view{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){ [data-view]{animation:none!important} a,button,.lyr{transition:none!important} }
+
+/* the book */
+.hero{margin-bottom:var(--out)}
+.listing{display:grid;justify-items:center;text-align:center}
+.listing{grid-template-columns:100%}
+.stage{--w:calc(100%/.857*.85);width:var(--w);justify-self:start;margin:var(--u) calc((100% - var(--w))/2) 0}   /* centred over the text column, the case a little narrower than it */
+.slider{width:100%;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.track{display:flex;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.slider.drag .track{transition:none}
+.track img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+/* title left, price right, on the same edges as the tracklist; the button spans the line below */
+.info{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--u);width:100%;margin-top:var(--u);text-align:left}
+.info .add,.info .msg,.info .sizes,.info .dots,.info .note{grid-column:1/-1}
+.add{margin-top:var(--in);height:22px;width:50%;justify-self:center;padding:0 var(--in);border:1px solid var(--fg);text-align:center}
+@media (hover:hover){ .add:hover{border-color:var(--hot);box-shadow:none} }
+.add.tap{border-color:var(--hot);box-shadow:none}
+.dots{display:flex;height:var(--u);align-items:center}
+.dots button{padding:4px 3px;display:block}
+.dots i{display:block;width:4px;height:4px;background:var(--fg);opacity:.25}
+.dots i.on{opacity:1}
+.sizes{display:flex;gap:var(--u)}
+.sizes button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:3px}
+.msg:empty{display:none}
+
+/* the album */
+.tracks{font-variant-numeric:tabular-nums}
+.tracks li>button,.tracks li>span.row{display:grid;grid-template-columns:3ch minmax(0,1fr) auto;column-gap:var(--u);width:100%}
+/* the open track keeps the solid bar, in the colour it was clicked with */
+.tracks li.on>button{background:var(--hot);color:var(--bg);box-shadow:-5px 0 0 var(--hot),5px 0 0 var(--hot)}
+.tracks .d{text-align:right}
+.lyrbox{display:none}
+/* lyrics slide open and shut */
+.lyr{padding:var(--u) 0 0 calc(3ch + var(--u));overflow:hidden;transition:height .45s cubic-bezier(.2,.7,.2,1),opacity .35s ease}   /* the whole lyric, no fade, no inner scroll */
+.lyr .ttl{display:none}
+.lyr .body{white-space:pre-line;padding-bottom:var(--in)}
+.listen{display:flex;justify-content:space-between;margin-top:var(--in)}   /* streaming belongs to the record, so it sits right under the tracklist */
+.peace{display:inline-block;width:auto;height:15px;vertical-align:-4px;margin-right:3px;overflow:visible;color:var(--fg)}   /* sits where the © did, same size and line weight as the type */
+footer nav{display:grid;grid-template-columns:1fr auto 1fr;column-gap:calc(var(--u)*3);width:100%}
+footer nav a{justify-self:center}footer nav a:first-child{justify-self:end}footer nav a:last-child{justify-self:start}   /* four streaming links edge to edge, three page links narrower, then the year: an upside-down triangle */
+.pair{display:flex;justify-content:center;column-gap:var(--out)}
+.page[data-view="contact"]{row-gap:var(--in)}
+.pair{margin-top:var(--in)}   /* same rhythm as the footer rows */   /* four links, then two, then the year: a pyramid */
+
+/* text pages */
+.page{row-gap:var(--u)}
+.page[data-view="about"],.page[data-view="contact"],.page[data-view="touch"],.page[data-view="thanks"]{justify-items:center;text-align:center}
+/* stay in touch: one line, one field, one button */
+.touch{display:grid;justify-items:center;width:100%;row-gap:var(--in);margin-top:var(--u)}
+.touch .field{width:50%;height:22px;border-bottom:1px solid var(--fg)}
+/* the field is typed at 16px and scaled back to 11 so phones don't zoom in on it */
+.touch input{font:400 16px/32px var(--sans);letter-spacing:.01em;color:var(--fg);background:none;border:0;border-radius:0;padding:0;margin:0;text-align:center;outline:0;
+  width:calc(100%/.6875);height:32px;transform:scale(.6875);transform-origin:0 0;-webkit-appearance:none;appearance:none}
+.touch input::placeholder{color:var(--fg);opacity:.45}
+.touch .add{margin-top:0}
+.photo{display:block;width:100%;object-fit:cover;margin-bottom:var(--u)}
+.rows{display:grid;justify-items:inherit}
+.lines{display:grid}
+.line{display:grid;grid-template-columns:calc(var(--u)*3) minmax(0,1fr) auto;column-gap:var(--u);align-items:start;padding-block:var(--u) calc(var(--u) - 1px);border-bottom:1px solid var(--fg)}
+.line:first-child{padding-top:0}
+.line img{width:calc(var(--u)*3);height:calc(var(--u)*3);object-fit:contain;display:block}
+.qty{display:flex;gap:var(--u)}
+.qty span{font-variant-numeric:tabular-nums}
+.sum{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+
+/* checkout: three steps in the same column. fields are underlines, typed at 16px and scaled back to 11 so phones don't zoom */
+.co{display:grid;row-gap:var(--in);width:100%;text-align:left}
+.steps{display:flex;justify-content:space-between}
+.steps button[aria-current="step"]{text-decoration:underline;text-underline-offset:3px}
+.steps button:disabled{opacity:.35;background:none!important;color:inherit!important;box-shadow:none!important;cursor:inherit}
+.co [data-step]{display:none;row-gap:var(--u)}
+.co[data-on="1"] [data-step="1"],.co[data-on="2"] [data-step="2"],.co[data-on="3"] [data-step="3"]{display:grid}
+.f{display:block;height:30px;border-bottom:1px solid var(--fg);overflow:hidden}
+.f input,.f select{font:400 16px/calc(30px/.6875) var(--sans);letter-spacing:.01em;color:var(--fg);background:none;border:0;border-radius:0;padding:0;margin:0;outline:0;
+  width:calc(100%/.6875);height:calc(30px/.6875);transform:scale(.6875);transform-origin:0 0;-webkit-appearance:none;appearance:none;display:block}
+.f input::placeholder{color:var(--fg);opacity:.45}
+.f.fx{display:flex;align-items:center}
+/* no browser blue: autofilled fields stay white, text selection uses the hover colour */
+.f input:-webkit-autofill,.f input:-webkit-autofill:hover,.f input:-webkit-autofill:focus,.f select:-webkit-autofill,.touch input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--bg) inset;box-shadow:0 0 0 1000px var(--bg) inset;-webkit-text-fill-color:var(--fg);caret-color:var(--fg);transition:background-color 99999s}
+.f input:autofill,.f select:autofill{background:var(--bg)!important}
+::selection{background:var(--hot);color:var(--bg)}
+.f select:focus,.f input:focus{outline:0}
+.f select:invalid{color:rgba(38,38,38,.45)}
+.two{display:grid;grid-template-columns:1fr 2fr;column-gap:var(--u)}
+.co .sum{padding-top:var(--u)}
+.co .tot{border-top:1px solid var(--fg);padding-top:var(--u);margin-top:0}
+.addr{display:grid;row-gap:var(--u);padding-block:var(--u)}
+.addr div{display:grid}
+/* order recap: small picture, name and line price, quantity under the name */
+.rc{display:grid;grid-template-columns:60px minmax(0,1fr) auto;column-gap:var(--u);align-items:center;padding-bottom:var(--u)}
+.rc img{width:60px;height:auto;display:block}
+.rc .rt{display:grid;row-gap:0}
+.qty{display:flex;align-items:center;column-gap:8px;margin-left:-4px}
+.qty button{width:15px;text-align:center}
+.qty output{min-width:15px;text-align:center}
+.go{display:grid;justify-items:center;row-gap:var(--u);margin-top:var(--u)}
+.go .add{margin:0;width:50%}
+.add:disabled{pointer-events:none;opacity:.4}
+.page .by{margin-top:var(--u)}
+.touch{position:relative}
+.touch .msg{position:absolute;left:0;right:0;top:calc(100% + var(--u));text-align:center}
+/* tick box: a small square that fills when ticked */
+.tick{display:flex;align-items:center;gap:8px;width:max-content;cursor:inherit}
+.tick input{position:absolute;opacity:0;width:1px;height:1px}
+.tick i{width:9px;height:9px;border:1px solid var(--fg);display:block}
+.tick input:checked+i{background:var(--fg)}
+.tick input:focus-visible+i{outline:1px solid var(--fg);outline-offset:2px}
+.co .msg{min-height:var(--u);text-align:center}
+/* Apple Pay and the card fields arrive from Stripe at different moments: hold both back and fade them in together */
+#pz{opacity:0;transition:opacity .35s ease}
+#pz.on{opacity:1}
+#xp{margin:var(--u) 0}
+.pew{overflow:hidden}
+#pe{width:calc(100%/.6875);transform:scale(.6875);transform-origin:0 0}
+
+footer{margin-top:var(--out);display:grid;justify-items:center;row-gap:var(--in)}
+body[data-at="checkout"] footer nav{display:none}   /* contact sits midway between the links and the year */
+
+/* EXIT NODE additions */
+.mast{letter-spacing:.1em}
+.specs li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--u)}
+.specs li span:last-child{text-align:right}
+.blurb{display:grid;row-gap:var(--u);margin-bottom:var(--in)}
+.f select{cursor:inherit}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <a href="#" class="stack" id="home"><span>EXIT NODE</span></a>
+</header>
+
+<main>
+  <!-- the book -->
+  <section class="hero" data-view="shop" id="hero" aria-label="Book"></section>
+  <div class="shop" data-view="shop" id="album"></div>
+
+  <!-- about -->
+  <div class="page" data-view="about">
+    <p>EXIT NODE publishes books on subjects that rarely get one.</p>
+    <p>DARKNET MARKETS VOL.1 is the first. Compiled 2025–2026.</p>
+    <p class="by">Prague</p>
+  </div>
+
+  <!-- contact -->
+  <div class="page" data-view="contact">
+    <div class="rows"><span class="label">Email</span><a href="mailto:contact@exitnode.cc">contact@exitnode.cc</a></div>
+  </div>
+
+  <!-- newsletter -->
+  <div class="page" data-view="touch">
+    <p id="touch-line">We'll write when there's something new.</p>
+    <form class="touch" id="touch" novalidate>
+      <label class="field"><input type="email" name="email" placeholder="email" autocomplete="email" inputmode="email" aria-label="Email" required></label>
+      <button type="submit" class="add">Sign up</button>
+      <span class="msg" role="status"></span>
+    </form>
+  </div>
+
+  <!-- checkout: details, shipping, payment -->
+  <div class="page" data-view="checkout">
+    <form class="co" id="co" data-on="1" novalidate>
+      <nav class="steps" aria-label="Checkout steps"><button type="button" data-go="1" aria-current="step">1 Details</button><button type="button" data-go="2" disabled>2 Shipping</button><button type="button" data-go="3" disabled>3 Payment</button></nav>
+      <div data-step="1">
+        <div class="rc"><img id="co-img" alt=""><div class="rt"><span id="co-name"></span><div class="qty"><button type="button" data-q="-1" aria-label="One less">&minus;</button><output id="co-q">1</output><button type="button" data-q="1" aria-label="One more">+</button></div></div><span id="co-line"></span></div>
+        <label class="f"><input type="email" name="email" placeholder="email" autocomplete="email" inputmode="email" aria-label="Email"></label>
+        <label class="f"><input type="text" name="name" placeholder="full name" autocomplete="name" aria-label="Full name"></label>
+        <label class="f"><input type="tel" name="phone" placeholder="phone" autocomplete="tel" inputmode="tel" aria-label="Phone"></label>
+        <label class="tick"><input type="checkbox" name="news"><i></i><span>Newsletter</span></label>
+        <div class="go"><button type="button" class="add" data-next="2">Next</button></div>
+      </div>
+      <div data-step="2">
+        <label class="f"><select name="country" autocomplete="country" aria-label="Country" required><option value="" disabled selected>country</option></select></label>
+        <label class="f"><input type="text" name="line1" placeholder="address" autocomplete="address-line1" aria-label="Address"></label>
+        <label class="f"><input type="text" name="line2" placeholder="apartment, floor (optional)" autocomplete="address-line2" aria-label="Apartment, floor"></label>
+        <div class="two"><label class="f"><input type="text" name="postal" placeholder="postal code" autocomplete="postal-code" aria-label="Postal code"></label><label class="f"><input type="text" name="city" placeholder="city" autocomplete="address-level2" aria-label="City"></label></div>
+        <div class="sum"><span id="co-zone">Shipping</span><span id="co-ship"></span></div>
+        <div class="sum" style="padding-top:0"><span>Total</span><span id="co-sub"></span></div>
+        <div class="go"><button type="button" class="add" data-next="3">Next</button><button type="button" class="bk u" data-go="1">Back</button></div>
+      </div>
+      <div data-step="3">
+        <div class="sum"><span id="co-item"></span><span id="co-price"></span></div>
+        <div class="sum" style="padding-top:0"><span id="co-zone2"></span><span id="co-ship2"></span></div>
+        <div class="sum tot"><span>Total</span><span id="co-total"></span></div>
+        <div class="addr" id="co-to"></div>
+        <div id="pz"><div id="xp" hidden></div>
+        <div class="pew"><div id="pe"></div></div></div>
+        <div class="go"><button type="submit" class="add" id="co-pay">Pay</button><button type="button" class="bk u" data-go="2">Back</button></div>
+      </div>
+      <span class="msg" role="status"></span>
+    </form>
+  </div>
+
+  <!-- after paying -->
+  <div class="page" data-view="thanks">
+    <p>Thank you for your order.</p>
+    <p>The receipt is in your email.</p>
+    <p><a class="u" href="#" id="back">Back</a></p>
+  </div>
+</main>
+
+<footer><nav aria-label="Pages"><a href="#contact">Contact</a><a href="#about">About</a><a href="#touch">Newsletter</a></nav><span><svg class="peace" xmlns="http://www.w3.org/2000/svg" viewBox="1.05 5.23 37.80 66.68" role="img" aria-label="EXIT NODE"><path fill="currentColor" d="M38.76,41.79c-.08-.08-.16-.16-.24-.23-.37-.35-.71-.73-.99-1.16-.22-.35-.44-.71-.64-1.07-.31-.55-.63-1.09-.88-1.67-.12-.28-.22-.59-.43-.83-.38-.43-.75-.87-1.11-1.31-.43-.54-.99-.92-1.53-1.31-.14-.1-.23-.27-.42-.31-.37-.07-.69-.38-1.1-.28-.04,0-.1-.01-.13-.04-.31-.24-.63-.47-1.02-.57-.23-.06-.4-.28-.65-.28-.29,0-.53-.11-.8-.19-.23-.07-.37-.34-.64-.28-.19.04-.34-.01-.49-.14-.18-.15-.39-.26-.61-.32-.53-.15-.96-.46-1.42-.75-.09-.06-.11-.21-.27-.22-.31-.02-.52-.26-.78-.39-.1-.05-.13-.17-.13-.29,0-.13-.01-.26,0-.39.02-.17-.1-.4.12-.5.2-.09.3.14.44.23.14.09.26.24.44.07.19-.18.05-.34-.04-.5-.03-.05-.09-.07-.12-.11-.25-.33-.58-.6-.71-1.01-.07-.21.01-.31.23-.34.22-.02.33.14.47.26.08.07.15.2.28.12.09-.05.23-.11.21-.23-.01-.12-.04-.27-.18-.33-.11-.05-.22-.08-.19-.23.03-.14.14-.18.26-.21.08-.02.22-.04.18-.13-.09-.19.01-.42-.16-.57-.3-.27-.23-.71-.47-1.02-.02-.03-.02-.09-.01-.14.06-.24-.05-.42-.21-.57-.13-.13-.16-.27-.16-.45,0-.22.06-.45-.02-.66-.15-.38-.09-.78-.03-1.15.09-.54.28-1.06.49-1.57.07-.16.02-.36.14-.5.34-.4.29-.9.35-1.36.05-.34-.07-.71.02-1.02.17-.56.05-1.11.07-1.66.02-.38,0-.76.24-1.09.15-.21.29-.43.45-.62.28-.33.38-.68.33-1.09-.02-.25.07-.43.24-.59.24-.23.48-.46.73-.69.12-.11.24-.22.13-.4-.12-.2-.33-.17-.48-.09-.24.13-.5.2-.72.42-.16.16-.4.28-.6.43-.13.09-.29.15-.44.23-.25.12-.5-.03-.55-.3-.01-.08-.06-.13-.1-.19-.4-.5-.83-.98-1.08-1.57-.14-.32-.37-.55-.59-.78-.14-.15-.29-.29-.43-.44-.27-.31-.52-.64-.84-.89-.28-.22-.3-.45-.06-.71.3-.32.67-.57.95-.93.16-.21.25-.41.34-.65.07-.21.2-.41.16-.64-.02-.16-.11-.38-.26-.31-.39.18-.76.4-1.13.62-.3.18-.63.28-.93.34-.42.09-.78.3-1.07.52-.3.22-.65.25-.94.45-.28.2-.6.25-.95.19-.05,0-.11.03-.15.06-.11.09-.23.14-.38.12-.1-.02-.2.04-.24.12-.26.5-.81.48-1.23.65-.47.19-.9.44-1.25.77-.29.27-.64.47-.87.83-.18.28-.53.47-.68.76-.16.3-.36.52-.59.75-.02.02-.03.05-.03.07-.02.21-.16.34-.3.45-.46.34-.63.87-.8,1.35-.14.39-.34.74-.5,1.12-.04.09-.11.17-.1.28.06.45.01.91.03,1.36.01.3-.12.55-.26.81-.17.3-.41.54-.59.82-.14.22-.33.42-.45.65-.18.35-.33.71-.51,1.07-.2.42-.45.82-.62,1.25-.14.35-.35.64-.59.92-.21.25-.39.54-.53.83-.12.26-.31.42-.54.53-.47.23-.56.55-.24.95.33.4.32.56-.05.95-.09.09-.13.18-.13.32,0,.34.1.69-.16.99-.03.03-.03.09-.02.13.09.36-.17.64-.25.96-.05.24-.12.46-.12.71,0,.28.08.58-.16.82-.04.04-.02.14-.02.21,0,.56,0,1.11,0,1.67,0,.33-.26.52-.5.65-.21.12-.45.05-.62-.15-.06-.07-.11-.23-.23-.16-.13.08-.3.17-.33.36-.07.42.19.75.36,1.09.09.17.28.3.42.44.1.1.15.21.15.35,0,.97.01,1.95,0,2.92,0,.22.06.36.2.51.2.21.34.47.37.75.03.31,0,.63,0,.94,0,.14-.01.27-.11.39-.16.2-.13.6,0,.83.1.17.25.35.27.53.04.31.21.56.3.84.07.24.31.41.29.71-.02.23-.01.46,0,.69,0,.12.02.24-.06.32-.16.16-.13.35-.15.54-.06.59.18,1.22-.18,1.79-.02.03,0,.09,0,.14,0,.46,0,.93,0,1.39,0,.09.02.22-.03.27-.21.22-.15.48-.16.74-.01.31-.02.61,0,.92,0,.15-.05.32.09.45.11.11.12.24.12.39,0,1.38,0,2.77,0,4.15,0,.28.04.56-.16.82-.1.13-.2.3-.21.5-.02.34-.31.62-.22.99,0,.03-.04.08-.08.11-.25.21-.33.52-.48.79-.23.41-.36.87-.72,1.21-.3.28-.55.59-.86.86-.43.38-.64.94-1.09,1.31-.14.12-.12.34-.27.48-.24.22-.4.49-.41.83,0,.09-.07.15-.09.23-.07.25-.32.41-.29.7.02.26.07.52-.17.72-.06.05-.04.14-.03.21.03.29.02.57,0,.86-.05.63.14,1.14.68,1.53.27.2.53.45.71.71.26.37.66.45.96.46,1.35.06,2.71.02,4.06.01.17,0,.38.05.49-.03.27-.2.56-.14.85-.15.12,0,.25.04.34-.07.12-.14.27-.14.43-.13.57.02,1.11-.3,1.69-.18,0,0,.02,0,.03,0,.21-.2.47-.17.73-.17.22,0,.42,0,.59-.17.04-.04.14-.03.21-.04.32-.03.67.09.95-.17.03-.03.11-.02.16-.02.71.02,1.41.03,2.12,0,.06,0,.14,0,.19.03.37.23.75.47,1.11.7.28.18.37.5.46.77.09.28.1.63,0,.9-.08.23-.19.49-.5.64-.4.2-.77.33-1.23.32-.94-.03-1.88-.01-2.81-.01-.51,0-.56-.03-.74-.51-.09-.25-.45-.39-.66-.23-.18.15-.38.13-.52.06-.19-.1-.37-.07-.56-.09-.17-.02-.39.13-.45.1-.3-.18-.61-.11-.91-.11-.85,0-1.71.03-2.56-.01-.1,0-.19.03-.22.14-.03.1.08.13.13.19.2.21.44.37.67.55.26.2.55.36.81.56.43.33.92.56,1.34.89.31.25.66.43.99.65.11.07.21.19.37.18.3-.01.51.28.83.23.04,0,.09.08.13.13.14.18.33.17.51.02.25-.21.27-.48.26-.77-.01-.36.17-.55.53-.55.58,0,1.15,0,1.73,0h0c.33,0,.67.03,1,0,.39-.04.81.16,1.16-.17.03-.03.11-.02.16-.01.09,0,.16-.02.23-.07.29-.23.65-.31.95-.5.37-.24.88-.28,1.07-.78.06-.15-.03-.33.06-.42.28-.28.12-.63.17-.95.08-.48-.12-.92-.21-1.37-.02-.09-.08-.16-.15-.23-.23-.18-.48-.33-.69-.54-.33-.33-.62-.75-1.16-.77-.06,0-.11-.07-.16-.1-.33-.2-.68-.42-1.06-.43-.76-.04-1.52,0-2.28,0-.27,0-.56-.08-.79.16-.04.04-.14.03-.21.03-.26-.01-.52-.06-.73.16-.06.06-.16.03-.24.03-.3,0-.61-.1-.86.16-.07.07-.2.06-.3.03-.22-.05-.51-.03-.63.05-.31.22-.61.11-.91.11-.11,0-.21,0-.28.09-.11.13-.26.17-.4.13-.43-.12-.81.1-1.18.23-.26.09-.6.06-.8.31-.03.03-.1.04-.16.04-.47-.01-.94-.02-1.41,0-.12,0-.22-.04-.3-.13-.2-.24-.5-.31-.74-.47-.23-.15-.58-.17-.67-.45-.08-.24-.36-.42-.24-.73,0-.02-.02-.07-.05-.1-.3-.31-.13-1.2.16-1.49.52-.54,1.06-1.06,1.57-1.61.26-.28.4-.65.68-.92.15-.14.37-.23.43-.46.05-.17.15-.3.28-.4.41-.34.64-.83.99-1.21.02-.03.02-.07.04-.1.22-.35.18-.74.17-1.13,0-.14,0-.28.09-.4.26-.35.14-.77.06-1.12-.04-.19,0-.26.08-.36.1-.14.23-.2.41-.14.27.09.57.12.81.29.2.15.45.13.66.23.32.14.59.53,1,.2.01,0,.04,0,.05,0,.3.13.63.07.94.11.06,0,.16.02.19-.02.18-.23.28.01.41.07.16.08.26.2.24.4-.02.26-.02.52-.02.78,0,1.6.01,3.21,0,4.81,0,.22,0,.4.11.54h0c.06.07.14.13.27.18.09.03.21.1.27.22.04.08.13.1.22.08.15-.03.29-.02.44,0,.06,0,.11,0,.15-.02.1-.04.15-.13.14-.28-.02-.26-.02-.52-.03-.79,0-.02,0-.05,0-.07,0-.04,0-.08.01-.11h0c.02-.41.09-1.38.34-1.58.31-.26.94.48,1.31.72.01,0,.03.02.04.03,0,0,.01,0,.02.01.28.2.3.48.25.77-.04.26.1.43.28.52.4.21.69.54,1.01.84.2.2.47.36.81.35.82-.02,1.65,0,2.47,0,.7,0,1.39,0,2.09,0,.54,0,.83-.52.57-.99-.04-.08-.07-.15-.06-.24.02-.13-.04-.23-.12-.33-.34-.39-.77-.59-1.28-.61-.28-.01-.58-.25-.57-.47,0-.24.25-.42.56-.4.12,0,.21-.04.3-.11.42-.29.37-.72.36-1.14,0-.07-.06-.13-.1-.19-.21-.29-.53-.44-.84-.56-.19-.07-.37-.24-.62-.21-.5.07-.75-.18-.68-.69.02-.14.01-.26-.09-.36-.07-.07-.09-.16-.07-.26.01-.11-.01-.2-.09-.28-.1-.09-.11-.2-.12-.33-.03-.45-.14-.87-.43-1.22-.22-.26-.21-.57.03-.82.59-.61,1.21-1.2,1.79-1.83.54-.59,1.13-1.12,1.61-1.76.55-.73,1.25-1.34,1.69-2.15.12-.22.34-.32.62-.27.2.03.41-.02.61.01.38.05.66-.11.86-.39.36-.48.74-.95,1.06-1.46.18-.29.43-.54.43-.9,0-.31.13-.6-.03-.92-.12-.24-.26-.57-.05-.85.15-.21.29-.42.43-.63.13-.19.2-.43.38-.57.29-.24.44-.57.62-.88.09-.16.21-.33.2-.54-.01-.26.02-.52-.02-.78-.04-.25.02-.49.01-.73-.01-.27.08-.57-.02-.8-.14-.32-.29-.65-.56-.91-.1-.1-.26-.19-.17-.37.09-.18.23-.3.44-.3.26,0,.52-.02.77.06.33.1.66.2.99.24.57.07.92.38,1.1.9.08.23.08.48.23.69.07.1.18.17.19.3.05.49.36.85.6,1.25.27.45.7.77.96,1.24.17.29.24.58.35.89.16.44.15.87.14,1.31,0,.22.39.75.6.72.35-.05.5.15.66.39.15.22.49.27.7.13.23-.16.25-.35.06-.63-.07-.1-.12-.21-.01-.3.11-.09.23-.05.33.04.05.05.09.12.13.18.27.38.38.38.61-.02.04-.07.06-.13.03-.21-.07-.26-.09-.54-.27-.78-.09-.12-.09-.29,0-.42.08-.12.21-.08.33-.07.25,0,.5.01.75.02.16,0,.22-.11.29-.22.07-.12,0-.19-.08-.26ZM18.66,36.65c-.2.08-.44.16-.59.35-.09.12-.21.19-.37.22-.23.05-.29.32-.47.45-.43.3-.7.78-1.12,1.1-.13.1-.26.21-.29.4-.02.11-.1.24-.2.25-.31.05-.34.32-.47.52-.27.43-.66.38-.85.07-.06-.09-.06-.19-.06-.29,0-.33,0-.65-.03-.98-.03-.27-.03-.65.31-.86.15-.1.29-.23.35-.44.03-.1.13-.23.28-.24.11,0,.16-.09.22-.16.31-.39.68-.72,1.04-1.06.27-.26.35-.65.64-.89.07-.06,0-.18,0-.27-.02-.38.17-.56.55-.54.14,0,.28,0,.42,0v-.02c.17,0,.33,0,.5,0,.31,0,.5.17.49.48,0,.31.1.6.16.89.1.46.09.8-.51,1.02ZM20.88,35.66c-.08.36-.38.18-.59.21-.22.03-.29-.11-.27-.31.01-.3.13-.45.34-.44.21,0,.56.35.52.54ZM22.07,35.33c-.13,0-.18-.08-.19-.2,0-.11.05-.2.18-.2.12,0,.24.06.23.19,0,.11-.09.21-.22.21Z"/></svg> 2026</span></footer>
+
+<script>
+/* ---------- hover: a solid block in the cover pink ---------- */
+let lastHover=null;
+document.addEventListener("pointerover",e=>{ const el=e.target.closest("a,button"); if(el) lastHover=el; });
+document.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="mouse") return;
+  const el=e.target.closest("a,button"); if(!el) return;
+  el.classList.add("tap"); clearTimeout(el._tap); el._tap=setTimeout(()=>el.classList.remove("tap"),420);
+});
+document.addEventListener("pointerout",e=>{ if(lastHover && !lastHover.contains(e.relatedTarget)) lastHover=null; });
+
+/* ---------- views (plain #anchors, same document) ---------- */
+const VIEWS=["shop","about","contact","touch","thanks","checkout"];
+// on the real site each page has a plain address (/about, /checkout); anywhere else, and for old links, the #name form still works
+const CLEAN=/^https?:$/.test(location.protocol)&&/^(localhost|127\.0\.0\.1|(www\.)?exitnode\.cc|[a-z0-9-]+\.vercel\.app)$/.test(location.hostname);
+const PATHS={touch:"newsletter"}, FROM={newsletter:"touch"};
+const urlOf=v=>{ v=v&&v!=="shop"?v:""; return CLEAN?"/"+(PATHS[v]||v||"index"):location.pathname+(v?"#"+v:""); };
+function viewNow(){
+  const h=location.hash.slice(1); if(VIEWS.includes(h)) return h;
+  if(CLEAN){ const p=location.pathname.replace(/^\/+|\/+$/g,""), v=FROM[p]||p; if(VIEWS.includes(v)) return v; }
+  return "shop";
+}
+function openView(v){
+  if(!CLEAN){ location.hash=v&&v!=="shop"?v:""; return; }
+  history.pushState(null,"",urlOf(v)); dispatchEvent(new Event("hashchange"));
+}
+if(CLEAN){
+  addEventListener("popstate",()=>dispatchEvent(new Event("hashchange")));
+  addEventListener("DOMContentLoaded",()=>document.querySelectorAll('a[href^="#"]').forEach(a=>{ const v=a.getAttribute("href").slice(1); if(v&&!VIEWS.includes(v)) return; a.dataset.v=v; a.setAttribute("href",urlOf(v)); }));
+  document.addEventListener("click",e=>{ if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button) return; const a=e.target.closest("a[data-v]"); if(!a) return; e.preventDefault(); openView(a.dataset.v); });
+}
+function route(){
+  const v=viewNow();
+  if(CLEAN&&location.hash) history.replaceState(null,"",urlOf(v)+location.search);
+  document.body.dataset.at=v;
+}
+addEventListener("hashchange",()=>{ route(); scrollTo(0,0); });   // every page opens from its top
+
+/* ---------- the book: one listing that swipes through its photos ---------- */
+const PRODUCTS=[
+  {id:"dnm1", name:"DARKNET MARKETS VOL.1", price:45,
+   imgs:["/book/cover-front.webp","/book/spread-1.webp","/book/spread-2.webp","/book/spread-3.webp","/book/spread-4.webp","/book/cover-back.webp"],
+   alts:["front cover","inside pages","inside pages","inside pages","inside pages","back cover"]}
+];
+const SPECS=[["Format","A5, 148 × 210 mm"],["Pages","78"],["Paper","170 gsm matte"],["Cover","300 gsm, soft touch"],["Binding","Softcover, perfect bound"],["Edition","First"],["Shipping","EU €10 · Rest of world €15"]];
+const shopEl=document.getElementById("album");
+shopEl.innerHTML=`
+  <div class="blurb txt">
+    <p>The accidental aesthetics of darknet marketplaces. Compiled by EXIT NODE, 2025–2026.</p>
+    <p>This book is an archive, not a catalogue. Vendor names have been redacted. Nothing shown is for sale. Nothing shown is condoned or endorsed.</p>
+  </div>
+  <ul class="specs txt">${SPECS.map(([k,v])=>`<li><span>${k}</span><span>${v}</span></li>`).join("")}</ul>`;
+
+const listEl=document.getElementById("hero");
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.getElementById("home").addEventListener("click",e=>{
+  e.preventDefault();
+  if(document.body.dataset.at!=="shop"){ if(CLEAN) openView(""); else { history.pushState(null,"",location.pathname+location.search); route(); requestAnimationFrame(snap); } }
+  scrollTo({top:0,behavior:calm?"auto":"smooth"});
+});
+document.getElementById("back").addEventListener("click",e=>{ e.preventDefault(); document.getElementById("home").click(); });
+addEventListener("popstate",()=>{ route(); requestAnimationFrame(snap); });
+
+function fmt(n){ return "€"+(Number.isInteger(n)?n:n.toFixed(2)); }
+let READY=Promise.resolve(), CHECKOUT=false;   // turns true once the checkout server answers that payments are set up
+const API="/api/checkout";
+READY=fetch(API).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.ready) CHECKOUT=true; }).catch(()=>{});
+
+PRODUCTS.forEach(p=>{
+  const el=document.createElement("article"); el.className="listing";
+  el.innerHTML=`
+    <div class="stage">
+      <div class="slider multi"><div class="track">${p.imgs.map((src,i)=>`<img src="${src}" alt="${p.name}, ${p.alts[i]} (${i+1} of ${p.imgs.length})" draggable="false">`).join("")}</div></div>
+    </div>
+    <div class="info txt">
+      <span class="dots">${p.imgs.map((_,i)=>`<button type="button" aria-label="Photo ${i+1}"><i class="${i?"":"on"}"></i></button>`).join("")}</span>
+      <span class="name">${p.name}</span>
+      <span>${fmt(p.price)}</span>
+      <button type="button" class="add">Preorder</button>
+      <span class="msg" role="status"></span>
+    </div>`;
+  listEl.appendChild(el);
+  const msg=el.querySelector(".msg");
+  // until payments are switched on, the button leads to the sign-up
+  const open=()=>{ msg.textContent=""; if(CHECKOUT){ openView("checkout"); return; } document.getElementById("touch-line").textContent="Preorders open soon. Leave your email and you'll hear first."; openView("touch"); };
+  el.querySelector(".add").onclick=()=>{ msg.textContent="One moment"; READY.then(open); };
+  const slider=el.querySelector(".slider"), track=el.querySelector(".track"), dots=[...el.querySelectorAll(".dots i")];
+  let cur=0, sx=null, dx=0, moved=false;
+  const N=p.imgs.length;
+  const go=i=>{ cur=(i+N)%N; track.style.transform=`translateX(${-cur*100}%)`; dots.forEach((d,j)=>d.classList.toggle("on",j===cur)); };
+  slider.addEventListener("pointerdown",e=>{ sx=e.clientX; dx=0; moved=false; slider.classList.add("drag"); slider.setPointerCapture(e.pointerId); });
+  slider.addEventListener("pointermove",e=>{ if(sx===null) return; dx=e.clientX-sx; if(Math.abs(dx)>4) moved=true; track.style.transform=`translateX(calc(${-cur*100}% + ${dx}px))`; });
+  const end=()=>{ if(sx===null) return; slider.classList.remove("drag");
+    if(moved && Math.abs(dx)>slider.clientWidth*.15) go(cur+(dx<0?1:-1)); else if(!moved) go(cur+1); else go(cur); sx=null; };   // a plain click shows the next photo
+  slider.addEventListener("pointerup",end); slider.addEventListener("pointercancel",end);
+  dots.forEach((d,j)=>d.parentElement.onclick=()=>go(j));
+});
+route();
+addEventListener("hashchange",()=>{ if(document.body.dataset.at!=="touch") document.getElementById("touch-line").textContent="We'll write when there's something new."; });
+
+/* ---------- newsletter ---------- */
+const SIGNUP="/api/newsletter";
+const subscribe=(email,source)=>fetch(SIGNUP,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,source})});
+document.getElementById("touch").addEventListener("submit",e=>{
+  e.preventDefault();
+  const f=e.target, m=f.querySelector(".msg"), v=f.email.value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(v)){ m.textContent="That email doesn't look right"; return; }
+  m.textContent="One moment";
+  subscribe(v,"page").then(r=>{ if(!r.ok) throw 0; f.reset(); m.textContent="You're in."; }).catch(()=>{ m.textContent="Didn't go through, try again"; });
+});
+
+/* ---------- checkout (our own pages; the card fields are Stripe's, the amount is set on the server) ---------- */
+const EU="AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split(" ");
+const SHIP={EU:["EU",10],WORLD:["Rest of world",15]};
+const zoneOf=c=>EU.includes(c)?"EU":"WORLD";
+const EXTRA=3;   // each extra copy in the same parcel adds this much shipping
+const COUNTRIES="AD AE AL AM AR AT AU AZ BA BE BG BH BR CA CH CL CN CO CR CY CZ DE DK EE EG ES FI FR GB GE GR HK HR HU ID IE IL IN IS IT JP KR KW KZ LI LT LU LV MA MC MD ME MK MT MX MY NL NO NZ PE PH PL PT QA RO RS SA SE SG SI SK SM TH TR TW UA US UY VN ZA".split(" ");
+(function(){
+  const f=document.getElementById("co"), msg=f.querySelector(".msg"), cd=PRODUCTS[0], $=id=>document.getElementById(id);
+  let dn; try{ dn=new Intl.DisplayNames(["en"],{type:"region"}); }catch(e){}
+  const nameOf=c=>{ try{ return (dn&&dn.of(c))||c; }catch(e){ return c; } };
+  const val=k=>f[k].value.trim();
+  let qty=1; const MAXQ=5;
+  $("co-img").src=cd.imgs[0]; $("co-name").textContent=cd.name;
+  function quote(){ const c=val("country"), z=SHIP[zoneOf(c)], p=c?z[1]:0; $("co-zone").textContent=c?"Shipping, "+z[0]:"Shipping"; if(!c){ $("co-q").textContent=qty; $("co-line").textContent=fmt(cd.price*qty); $("co-ship").textContent=""; $("co-sub").textContent=fmt(cd.price*qty); return; } const sh=p+(qty-1)*EXTRA; $("co-q").textContent=qty; $("co-line").textContent=fmt(cd.price*qty); $("co-ship").textContent=fmt(sh); $("co-sub").textContent=fmt(cd.price*qty+sh); }
+  quote();
+  f.addEventListener("input",()=>{ msg.textContent=""; }); f.country.addEventListener("change",quote);
+  // every country, named by the browser, alphabetical
+  f.country.insertAdjacentHTML("beforeend",COUNTRIES.map(c=>[nameOf(c),c]).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,c])=>`<option value="${c}">${n}</option>`).join(""));
+  let reached=1;
+  function show(n){
+    f.dataset.on=n; reached=Math.max(reached,n); msg.textContent="";
+    f.querySelectorAll(".steps button").forEach(b=>{ const k=+b.dataset.go; b.disabled=k>reached; k===n?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"); });
+    if(n>=2) loadStripe().catch(()=>{});   // fetch Stripe early so the payment step opens without a wait
+    scrollTo(0,0);
+  }
+  function check(n){
+    if(n>=1){ if(!/^\S+@\S+\.\S+$/.test(val("email"))) return [1,"That email doesn't look right"]; if(!val("name")) return [1,"Add your name"]; if(val("phone").replace(/\D/g,"").length<6) return [1,"Add a phone number"]; }
+    if(n>=2){ if(!val("country")) return [2,"Pick a country"]; if(!val("line1")||!val("city")||!val("postal")) return [2,"Fill in the address"]; }
+    return null;
+  }
+  let stripe=null, elements=null, paid=null, sig="";
+  const loadStripe=()=>window.Stripe?Promise.resolve():new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="https://js.stripe.com/v3/"; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
+  function fit(){ const pe=$("pe"); pe.parentNode.style.height=Math.ceil(pe.offsetHeight*.6875)+"px"; }   // the card fields are drawn at 16px and scaled to 11, like the other fields
+  async function start(btn){
+    const d={qty,email:val("email"),name:val("name"),phone:val("phone"),news:f.news.checked,line1:val("line1"),line2:val("line2"),city:val("city"),postal:val("postal"),country:val("country")}, k=JSON.stringify(d);
+    if(k!==sig){
+      btn.disabled=true; msg.textContent="One moment";
+      try{
+        const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:k}), j=await r.json().catch(()=>({}));
+        if(!r.ok){ msg.textContent=j.error==="country"?"We can't ship there yet, write to us":"Didn't go through, try again"; return; }
+        await loadStripe();
+        stripe=Stripe(j.publishableKey); paid=j; sig=k;
+        elements=stripe.elements({clientSecret:j.clientSecret,appearance:{theme:"flat",labels:"floating",
+          variables:{fontFamily:'"Helvetica Neue",Helvetica,Arial,sans-serif',fontSizeBase:"16px",colorPrimary:"#262626",colorText:"#262626",colorTextPlaceholder:"rgba(38,38,38,.45)",colorBackground:"#ffffff",colorDanger:"#d3304f",borderRadius:"0px",spacingGridRow:"14px"},
+          rules:{".Input":{border:"0",borderBottom:"1.45px solid #262626",boxShadow:"none",paddingLeft:"0",paddingRight:"0",backgroundColor:"#ffffff"},".Input:focus":{boxShadow:"none",borderBottom:"1.45px solid #262626",outline:"0"},".Input:autofill":{backgroundColor:"#ffffff",color:"#262626"},".Label":{color:"rgba(38,38,38,.45)"},".Tab":{border:"1.45px solid #262626",boxShadow:"none"},".Tab--selected":{backgroundColor:"#262626",color:"#ffffff"},".Block":{boxShadow:"none",border:"0"}}}});
+        $("pe").textContent="";
+        const pay=elements.create("payment",{wallets:{applePay:"never",googlePay:"never"},defaultValues:{billingDetails:{name:d.name,email:d.email,phone:d.phone,address:{country:d.country,postal_code:d.postal}}}});
+        const pz=$("pz"); pz.classList.remove("on"); let got=0; const reveal=()=>{ if(++got>=2){ fit(); pz.classList.add("on"); } }; setTimeout(()=>{ fit(); pz.classList.add("on"); },2500);
+        pay.mount("#pe"); pay.on("ready",()=>{ fit(); reveal(); }); pay.on("change",fit);
+        if(window.ResizeObserver) new ResizeObserver(fit).observe($("pe"));
+        // Apple Pay / Google Pay as one plain black button above the card fields, shown only where the device has it
+        $("xp").textContent=""; $("xp").hidden=true;
+        try{ const xp=elements.create("expressCheckout",{buttonHeight:40,buttonTheme:{applePay:"black",googlePay:"black"},buttonType:{applePay:"plain",googlePay:"plain"},paymentMethods:{applePay:"always",googlePay:"always",link:"never"},layout:{maxColumns:1,maxRows:2}});
+          xp.mount("#xp"); xp.on("ready",e=>{ $("xp").hidden=!(e&&e.availablePaymentMethods); reveal(); }); xp.on("confirm",()=>finish()); }catch(e){ reveal(); }
+      }catch(e){ msg.textContent="Didn't go through, try again"; return; }
+      finally{ btn.disabled=false; }
+    }
+    $("co-item").textContent=(paid.qty>1?paid.qty+" \u00d7 ":"")+cd.name; $("co-price").textContent=fmt(paid.item);
+    $("co-zone2").textContent="Shipping"; $("co-ship2").textContent=fmt(paid.shipping); $("co-total").textContent=fmt(paid.total);
+    $("co-to").replaceChildren(...[[d.name,[d.line1,d.line2].filter(Boolean).join(", "),d.postal+" "+d.city,nameOf(d.country)],[d.email,d.phone]].map(g=>{ const b=document.createElement("div"); b.append(...g.filter(Boolean).map(t=>{ const e=document.createElement("span"); e.textContent=t; return e; })); return b; }));
+    $("co-pay").textContent="Pay "+fmt(paid.total);
+    show(3); requestAnimationFrame(fit);
+  }
+  f.addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b||b.disabled) return;
+    if(b.dataset.q){ qty=Math.max(1,Math.min(MAXQ,qty+ +b.dataset.q)); quote(); return; }
+    if(b.dataset.go){ show(+b.dataset.go); return; }
+    if(b.dataset.next){ const n=+b.dataset.next, bad=check(n-1); if(bad){ if(bad[0]!==+f.dataset.on) show(bad[0]); msg.textContent=bad[1]; return; } n===3?start(b):show(n); }
+  });
+  f.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.tagName==="INPUT"){ e.preventDefault(); const b=f.querySelector('[data-step="'+f.dataset.on+'"] [data-next]'); if(b) b.click(); } });
+  async function finish(){
+    if(!stripe||!elements) return;
+    const b=$("co-pay"); b.disabled=true; msg.textContent="One moment";
+    const {error}=await stripe.confirmPayment({elements,confirmParams:{return_url:location.origin+urlOf("thanks")},redirect:"if_required"});
+    b.disabled=false;
+    if(error){ msg.textContent=error.message||"Payment didn't go through"; return; }
+    if(f.news.checked) subscribe(val("email"),"checkout").catch(()=>{});
+    sig=""; f.reset(); f.country.value=""; qty=1; quote(); reached=1; show(1); openView("thanks");
+  }
+  f.addEventListener("submit",e=>{ e.preventDefault(); finish(); });
+  // back from a bank's confirmation page: Stripe adds the result to the address
+  const q=new URLSearchParams(location.search);
+  if(q.get("redirect_status")){ const ok=q.get("redirect_status")==="succeeded"; history.replaceState(null,"",urlOf(ok?"thanks":"checkout")); route(); if(!ok) msg.textContent="Payment didn't go through"; }
+})();
+
+/* ---------- image heights snap to whole lines (square fields) ---------- */
+const U=15;
+function snap(){
+  document.querySelectorAll(".slider,.photo").forEach(el=>{
+    const w=el.getBoundingClientRect().width; if(!w) return;
+    const im=el.querySelector&&el.querySelector("img"); const ratio=el.classList.contains("photo")?(el.naturalHeight/el.naturalWidth||.667):el.closest(".hero")&&im?(im.naturalHeight/im.naturalWidth||1):1;
+    el.style.height=Math.max(U,Math.floor(w*ratio/U)*U)+"px";
+  });
+}
+addEventListener("resize",snap); addEventListener("hashchange",()=>requestAnimationFrame(snap));
+document.querySelectorAll("img").forEach(i=>i.addEventListener("load",snap));
+requestAnimationFrame(snap);
+</script>
+</body>
+</html>
