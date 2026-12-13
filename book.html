@@ -192,8 +192,9 @@ body[data-at="checkout"] footer nav{display:none}   /* contact sits midway betwe
 .specs li span:last-child{text-align:right}
 .blurb{display:grid;row-gap:var(--u);margin-bottom:var(--in)}
 .f select{cursor:inherit}
-footer nav{grid-template-columns:1fr 1fr}
-footer nav a:last-child{justify-self:start}
+/* compact footer: the two links close together, the year one line below */
+footer{row-gap:var(--u);margin-top:calc(var(--u)*3)}
+footer nav{display:flex;justify-content:center;column-gap:calc(var(--u)*1.5);width:auto}
 /* one left edge and one right edge for the photo, the squares, the title, the button and the text */
 .stage{--w:100%;margin:var(--u) 0 0}
 .dots{margin-left:-3px}
