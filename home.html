@@ -8,25 +8,25 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{background:#000;color:#fff;min-height:100svh;overflow:hidden;font:400 11px/15px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;
-  cursor:url("assets/cursor.png") 12 12,auto;overscroll-behavior:none}
-a{color:inherit;text-decoration:none;cursor:url("assets/cursor.png") 12 12,pointer}
+body{background:#fff;color:#262626;min-height:100svh;overflow:hidden;font:400 11px/15px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;
+  cursor:url("assets/cursor-dark.png") 12 12,auto;overscroll-behavior:none}
+a{color:inherit;text-decoration:none;cursor:url("assets/cursor-dark.png") 12 12,pointer}
 /* rubik drum: two invisible 6-sided rings sharing the center window */
 .collage{position:fixed;inset:0;overflow:hidden;perspective:1300px;touch-action:none;opacity:0}
-.drum{position:absolute;inset:0;margin:auto;width:min(480px,56vw,40svh);height:min(480px,56vw,40svh);transform-style:preserve-3d;visibility:hidden;will-change:transform}
-.face{position:absolute;inset:0;border:1px solid #000;background:#000;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.drum{position:absolute;inset:0;margin:auto;width:min(300px,46vw,29svh);height:min(300px,46vw,29svh);transform-style:preserve-3d;visibility:hidden;will-change:transform}
+.face{position:absolute;inset:0;border:1px solid #fff;background:#fff;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face .shade{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .3s ease}
 .collage.dragging .shade{transition:none}
 .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
-@keyframes en-cube{from{transform:scale(.04);opacity:0;pointer-events:none}to{transform:scale(1);opacity:1;pointer-events:auto}}
-body.cube-ready .collage{animation:en-cube 1.4s steps(20,end) .2s both}
+@keyframes en-cube{from{opacity:0}to{opacity:1}}
+body.cube-ready .collage{animation:en-cube .5s ease both}
 .overlay{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:28px 24px;pointer-events:none;animation:in .45s ease both}
 @keyframes in{from{opacity:0}to{opacity:1}}
 .overlay a{pointer-events:auto}
-.meta,.enter{font-size:10.5px;text-transform:uppercase;letter-spacing:.2em;text-shadow:0 1px 10px rgba(0,0,0,.7)}
-.meta{letter-spacing:.1em;font-size:10px}
+.meta,.enter{font-size:11px;letter-spacing:.1em}
+.enter{letter-spacing:.01em}
 .enter{padding:10px 14px;margin:-10px -14px}
-.logo svg{width:min(170px,30vw,21svh);height:auto;aspect-ratio:37.8/66.68;display:block;filter:drop-shadow(0 0 24px rgba(0,0,0,.45));user-select:none;-webkit-user-select:none}
+.logo svg{width:min(104px,22vw,15svh);height:auto;aspect-ratio:37.8/66.68;display:block;user-select:none;-webkit-user-select:none}
 @media (prefers-reduced-motion:reduce){.overlay,body.cube-ready .collage{animation:none}body.cube-ready .collage{opacity:1}}
 </style>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -76,10 +76,10 @@ body.cube-ready .collage{animation:en-cube 1.4s steps(20,end) .2s both}
     introStarted = true;
     document.body.classList.add('cube-ready');   // CSS entrance fires here
     // unlock interaction when the entrance finishes (0.2s delay + 1.4s run)
-    setTimeout(() => { introLock = false; }, 1650);
+    setTimeout(() => { introLock = false; }, 500);
     // then hold a beat before the demo spin, so it reads as a separate
     // gesture rather than a continuation of the entrance
-    setTimeout(() => { if (pool.length) turn(ringY, -1, 900); }, 3400);
+    setTimeout(() => { if (pool.length) turn(ringY, -1, 900); }, 2200);
   };
   const mod = (n, m) => ((n % m) + m) % m;
 
@@ -168,7 +168,7 @@ body.cube-ready .collage{animation:en-cube 1.4s steps(20,end) .2s both}
       // full repaint of the shade layer on every drag frame
       if (fc._dir !== dir) {
         fc.shade.style.background =
-          'linear-gradient(to ' + dir + ', rgba(0,0,0,0.03), rgba(0,0,0,0.7))';
+          'linear-gradient(to ' + dir + ', rgba(255,255,255,0.05), rgba(255,255,255,0.82))';
         fc._dir = dir;
       }
       fc.shade.style.opacity = t.toFixed(2);
