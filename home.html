@@ -289,15 +289,15 @@ body.cube-ready .collage{animation:en-cube 1.4s steps(20,end) .2s both}
 
   discover().then(async list => {
     if (!list.length) return startIntro();   // no images: don't hang the page
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [list[i], list[j]] = [list[j], list[i]];
-    }
+    // keep the curated order from manifest.js, but start at a random point in it
+    const at = Math.floor(Math.random() * list.length);
+    list = list.slice(at).concat(list.slice(0, at));
     pool = list;
     // disjoint halves so the two strips never duplicate each other
     const half = Math.ceil(pool.length / 2);
-    ringY.base = pool.slice(0, half);
-    ringX.base = pool.length > 1 ? pool.slice(half) : pool.slice();
+    // every other picture goes to each ring, so both strips keep the same rhythm
+    ringY.base = pool.filter((_, i) => i % 2 === 0);
+    ringX.base = pool.length > 1 ? pool.filter((_, i) => i % 2 === 1) : pool.slice();
     ringX.ovr.set(0, srcAt(ringY, 0));   // both rings agree on the opening center
 
     // Only the faces actually on screen at rest gate the entrance: the
