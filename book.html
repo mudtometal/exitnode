@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EXIT NODE</title>
+<title>Exit Node</title>
 <meta name="description" content="DARKNET MARKETS VOL.1. The accidental aesthetics of darknet marketplaces. A book by EXIT NODE.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="EXIT NODE">
@@ -188,7 +188,6 @@ footer{margin-top:var(--out);display:grid;justify-items:center;row-gap:var(--in)
 body[data-at="checkout"] footer nav{display:none}   /* contact sits midway between the links and the year */
 
 /* EXIT NODE additions */
-.mast{letter-spacing:.1em}
 .specs li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--u)}
 .specs li span:last-child{text-align:right}
 .blurb{display:grid;row-gap:var(--u);margin-bottom:var(--in)}
@@ -198,7 +197,7 @@ body[data-at="checkout"] footer nav{display:none}   /* contact sits midway betwe
 <body>
 
 <header class="mast">
-  <a href="#" class="stack" id="home"><span>EXIT NODE</span></a>
+  <a href="#" class="stack" id="home"><span>Exit Node</span></a>
 </header>
 
 <main>
@@ -208,7 +207,7 @@ body[data-at="checkout"] footer nav{display:none}   /* contact sits midway betwe
 
   <!-- about -->
   <div class="page" data-view="about">
-    <p>EXIT NODE publishes books on subjects that rarely get one.</p>
+    <p>Exit Node publishes books on subjects that rarely get one.</p>
     <p>DARKNET MARKETS VOL.1 is the first. Compiled 2025–2026.</p>
     <p class="by">Prague</p>
   </div>
@@ -320,7 +319,7 @@ const SPECS=[["Format","A5, 148 × 210 mm"],["Pages","78"],["Paper","170 gsm mat
 const shopEl=document.getElementById("album");
 shopEl.innerHTML=`
   <div class="blurb txt">
-    <p>The accidental aesthetics of darknet marketplaces. Compiled by EXIT NODE, 2025–2026.</p>
+    <p>The accidental aesthetics of darknet marketplaces. Compiled by Exit Node, 2025–2026.</p>
     <p>This book is an archive, not a catalogue. Vendor names have been redacted. Nothing shown is for sale. Nothing shown is condoned or endorsed.</p>
   </div>
   <ul class="specs txt">${SPECS.map(([k,v])=>`<li><span>${k}</span><span>${v}</span></li>`).join("")}</ul>`;
