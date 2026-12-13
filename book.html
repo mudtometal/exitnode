@@ -199,6 +199,9 @@ footer nav{display:flex;justify-content:center;column-gap:calc(var(--u)*1.5);wid
 .stage{--w:100%;margin:var(--u) 0 0}
 .dots{margin-left:-3px}
 .info .add{width:100%}
+/* the photo squares take no block highlight and no focus box: the square itself just goes solid */
+.dots button:hover,.dots button.tap,.dots button:focus-visible{background:none;box-shadow:none;outline:0}
+.dots button:hover i,.dots button:focus-visible i{opacity:1}
 .hero .track img{object-fit:cover}   /* the backdrop fills the full width; the line-height snap only trims a hair of grey */
 </style>
 </head>
