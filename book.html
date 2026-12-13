@@ -344,13 +344,13 @@ PRODUCTS.forEach(p=>{
       <span class="dots">${p.imgs.map((_,i)=>`<button type="button" aria-label="Photo ${i+1}"><i class="${i?"":"on"}"></i></button>`).join("")}</span>
       <span class="name">${p.name}</span>
       <span>${fmt(p.price)}</span>
-      <button type="button" class="add">Preorder</button>
+      <button type="button" class="add">purchase</button>
       <span class="msg" role="status"></span>
     </div>`;
   listEl.appendChild(el);
   const msg=el.querySelector(".msg");
   // until payments are switched on, the button leads to the sign-up
-  const open=()=>{ msg.textContent=""; if(CHECKOUT){ openView("checkout"); return; } const tl=document.getElementById("touch-line"); tl.textContent="Preorders open soon. Leave your email and you'll hear first."; tl.hidden=false; openView("touch"); };
+  const open=()=>{ msg.textContent=""; if(CHECKOUT){ openView("checkout"); return; } const tl=document.getElementById("touch-line"); tl.textContent="Opens soon. Leave your email and you'll hear first."; tl.hidden=false; openView("touch"); };
   el.querySelector(".add").onclick=()=>{ msg.textContent="One moment"; READY.then(open); };
   const slider=el.querySelector(".slider"), track=el.querySelector(".track"), dots=[...el.querySelectorAll(".dots i")];
   let cur=0, sx=null, dx=0, moved=false;
@@ -364,7 +364,7 @@ PRODUCTS.forEach(p=>{
   dots.forEach((d,j)=>d.parentElement.onclick=()=>go(j));
 });
 route();
-// the line above the sign-up only shows when someone arrives from the Preorder button
+// the line above the sign-up only shows when someone arrives from the purchase button
 const hideLine=()=>{ if(document.body.dataset.at!=="touch") document.getElementById("touch-line").hidden=true; };
 addEventListener("hashchange",hideLine); addEventListener("popstate",hideLine); document.addEventListener("click",()=>setTimeout(hideLine,0));
 
