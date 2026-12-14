@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # Local preview with the same addresses as the live site:  python3 dev.py  → http://localhost:8080
 import http.server, re
-PAGES = {"/": "/home.html"}
-BOOK = re.compile(r"^/(index|contact|newsletter|checkout|thanks)$")
+PAGES = {"/": "/book.html"}
+BOOK = re.compile(r"^/(contact|newsletter|checkout|thanks)$")
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         p = self.path.split("?")[0]

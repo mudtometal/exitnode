@@ -1,2 +1,0 @@
-// the order here is the order on the cube
-window.COLLAGE = ["book/c01.webp", "book/c02.webp", "book/c03.webp", "book/c04.webp", "book/c05.webp", "book/c06.webp", "book/c07.webp", "book/c08.webp", "book/c09.webp", "book/c10.webp", "book/c11.webp", "book/c12.webp", "book/c13.webp", "book/c14.webp", "book/c15.webp", "book/c16.webp", "book/c17.webp", "book/c18.webp", "book/c19.webp", "book/c20.webp", "book/c21.webp", "book/c22.webp", "book/c23.webp", "book/c24.webp"];
