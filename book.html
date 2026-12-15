@@ -193,7 +193,7 @@ body[data-at="checkout"] footer nav{display:none}   /* contact sits midway betwe
 .blurb{display:grid;row-gap:var(--u);margin-bottom:var(--in)}
 .f select{cursor:inherit}
 /* compact footer: the two links close together, the year one line below */
-footer{row-gap:var(--u);margin-top:calc(var(--u)*3)}
+footer{row-gap:var(--u);margin-top:calc(var(--u)*4)}
 footer nav{display:flex;justify-content:center;column-gap:calc(var(--u)*1.5);width:auto}
 /* one left edge and one right edge for the photo, the squares, the title, the button and the text */
 .stage{--w:100%;margin:var(--u) 0 0}
@@ -213,10 +213,10 @@ footer nav{display:flex;justify-content:center;column-gap:calc(var(--u)*1.5);wid
 .tag{position:fixed;left:0;top:0;z-index:30;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .15s ease;will-change:transform}
 .tag.on{opacity:1}
 @media (hover:hover) and (pointer:fine){ .slider.multi{cursor:none} }
-/* 3. dusk: toward the end of the page the white warms into the cover's pink */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--dusk,0);
-  background:linear-gradient(rgba(211,48,79,0) 30%,rgba(211,48,79,.07) 62%,rgba(211,48,79,.2) 100%)}
-body:not([data-at="shop"])::before{opacity:0}
+/* vertical rhythm, in lines of 15px: 3 above the photo, 1 inside a group, 3 between groups, 4 before the footer */
+.mast{margin-bottom:calc(var(--u)*2)}        /* plus the photo's own 1 line = 3 */
+.info .add{margin-top:var(--u)}              /* the button belongs to the title and price */
+.hero{margin-bottom:calc(var(--u)*3)}        /* then the description starts a new group */
 </style>
 </head>
 <body>
@@ -409,15 +409,6 @@ addEventListener("hashchange",hideLine); addEventListener("popstate",hideLine); 
   parts.forEach((el,i)=>{ el.classList.add("arrive"); el.style.transitionDelay=Math.min(i*45,720)+"ms"; });
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add("in")));
   setTimeout(()=>parts.forEach(el=>{ el.classList.remove("arrive"); el.style.transitionDelay=""; }),1600);
-  // 3. dusk follows how far down the page you are
-  let tick=false;
-  const onScroll=()=>{ tick=false;
-    const max=document.documentElement.scrollHeight-innerHeight, p=max>40?Math.min(1,Math.max(0,scrollY/max)):0;
-    document.body.style.setProperty("--dusk",(p*p).toFixed(3));
-  };
-  const ask=()=>{ if(!tick){ tick=true; requestAnimationFrame(onScroll); } };
-  addEventListener("scroll",ask,{passive:true}); addEventListener("resize",ask); addEventListener("hashchange",ask); addEventListener("popstate",ask);
-  onScroll();
 })();
 
 /* ---------- newsletter ---------- */
