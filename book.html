@@ -217,6 +217,12 @@ footer nav{display:flex;justify-content:center;column-gap:calc(var(--u)*1.5);wid
 .mast{margin-bottom:calc(var(--u)*2)}        /* plus the photo's own 1 line = 3 */
 .info .add{margin-top:var(--u)}              /* the button belongs to the title and price */
 .hero{margin-bottom:calc(var(--u)*3)}        /* then the description starts a new group */
+/* photos: native sideways scrolling with snap */
+.slider{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slider::-webkit-scrollbar{display:none}
+.slider.drag{scroll-snap-type:none}
+.track{transform:none;transition:opacity .15s ease}
+.track img{scroll-snap-align:center;scroll-snap-stop:always}
 </style>
 </head>
 <body>
@@ -381,19 +387,32 @@ PRODUCTS.forEach(p=>{
   const slider=el.querySelector(".slider"), track=el.querySelector(".track"), dots=[...el.querySelectorAll(".dots i")];
   let cur=0, sx=null, dx=0, moved=false;
   const N=p.imgs.length;
-  const go=i=>{ cur=(i+N)%N; track.style.transform=`translateX(${-cur*100}%)`; dots.forEach((d,j)=>d.classList.toggle("on",j===cur)); };
+  // The photos scroll sideways with the phone's own scrolling and snap one at a time, so a swipe has the
+  // system's weight, momentum and edge bounce. Squares, taps and the mouse all drive that same scroll.
+  const width=()=>slider.clientWidth||1;
+  const mark=()=>{ dots.forEach((d,j)=>d.classList.toggle("on",j===cur)); label(); };
+  const go=i=>{ i=(i+N)%N;
+    if(Math.abs(i-cur)>1){            // a long way (last photo back to the first): a short blink instead of a long rewind
+      track.style.opacity="0"; setTimeout(()=>{ slider.scrollTo({left:i*width(),behavior:"instant"}); track.style.opacity="1"; },150); }
+    else slider.scrollTo({left:i*width(),behavior:calm?"instant":"smooth"}); };
   // the pointer label: "next" or "back" by which side you are on, then the count
   const tag=document.getElementById("tag"), fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
   let back=false;
   const label=()=>{ tag.textContent=(back?"back":"next")+"  "+(cur+1)+" / "+N; };
+  slider.addEventListener("scroll",()=>{ const i=Math.max(0,Math.min(N-1,Math.round(slider.scrollLeft/width()))); if(i!==cur){ cur=i; mark(); } },{passive:true});
+  addEventListener("resize",()=>slider.scrollTo({left:cur*width(),behavior:"instant"}));
   slider.addEventListener("pointermove",e=>{ const r=slider.getBoundingClientRect(); back=fine&&(e.clientX-r.left)<r.width*.33; if(!fine) return;
     label(); tag.style.transform=`translate(${e.clientX+12}px,${e.clientY+12}px)`; tag.classList.add("on"); });
   slider.addEventListener("pointerleave",()=>tag.classList.remove("on"));
-  slider.addEventListener("pointerdown",e=>{ sx=e.clientX; dx=0; moved=false; slider.classList.add("drag"); slider.setPointerCapture(e.pointerId); });
-  slider.addEventListener("pointermove",e=>{ if(sx===null) return; dx=e.clientX-sx; if(Math.abs(dx)>4) moved=true; track.style.transform=`translateX(calc(${-cur*100}% + ${dx}px))`; });
-  const end=()=>{ if(sx===null) return; slider.classList.remove("drag");
-    if(moved && Math.abs(dx)>slider.clientWidth*.15) go(cur+(dx<0?1:-1)); else if(!moved) go(cur+(back?-1:1)); else go(cur); sx=null; label(); };   // a plain click shows the next photo
+  // a mouse can't swipe, so it drags the same scroll by hand
+  let from=0, at0=0;
+  slider.addEventListener("pointerdown",e=>{ moved=false; if(e.pointerType!=="mouse"||e.button) return;
+    sx=e.clientX; dx=0; from=slider.scrollLeft; at0=cur; slider.classList.add("drag"); slider.setPointerCapture(e.pointerId); });
+  slider.addEventListener("pointermove",e=>{ if(sx===null) return; dx=e.clientX-sx; if(Math.abs(dx)>4) moved=true; slider.scrollLeft=from-dx; });
+  const end=()=>{ if(sx===null) return; sx=null; slider.classList.remove("drag");
+    const to=Math.max(0,Math.min(N-1,at0+(dx<-40?1:dx>40?-1:0))); slider.scrollTo({left:to*width(),behavior:"smooth"}); };
   slider.addEventListener("pointerup",end); slider.addEventListener("pointercancel",end);
+  slider.addEventListener("click",()=>{ if(moved){ moved=false; return; } go(cur+(back?-1:1)); });   // a plain tap or click shows the next photo
   dots.forEach((d,j)=>d.parentElement.onclick=()=>go(j));
 });
 route();
