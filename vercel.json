@@ -6,7 +6,7 @@
       "destination": "/book.html"
     },
     {
-      "source": "/(contact|newsletter|checkout|thanks)",
+      "source": "/(vol1|contact|newsletter|checkout|thanks)",
       "destination": "/book.html"
     }
   ],

@@ -29,7 +29,7 @@ html,body{min-height:100%}
 /* the page is at least one screen tall and the footer sits at its bottom, so the year stays in one place on short pages */
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 main{flex:1 0 auto;display:flex;flex-direction:column}
-body[data-at="touch"] main,body[data-at="contact"] main,body[data-at="about"] main,body[data-at="thanks"] main{justify-content:center}
+body[data-at="soon"] main,body[data-at="touch"] main,body[data-at="contact"] main,body[data-at="about"] main,body[data-at="thanks"] main{justify-content:center}
 /* checkout starts at a fixed height so the step row stays put while the steps below it change length */
 body[data-at="checkout"] [data-view="checkout"]{padding-top:var(--out)}   /* the newsletter sits in the middle of the screen */
 html,body{overflow-x:clip}
@@ -65,6 +65,7 @@ main,footer{width:min(100%,var(--col));margin-inline:auto}
 body[data-at="shop"] [data-view="shop"],
 body[data-at="about"] [data-view="about"],
 body[data-at="contact"] [data-view="contact"],
+body[data-at="soon"] [data-view="soon"],
 body[data-at="touch"] [data-view="touch"],
 body[data-at="thanks"] [data-view="thanks"],
 body[data-at="checkout"] [data-view="checkout"]{display:grid;animation:view .4s ease both}
@@ -115,7 +116,7 @@ footer nav a{justify-self:center}footer nav a:first-child{justify-self:end}foote
 
 /* text pages */
 .page{row-gap:var(--u)}
-.page[data-view="about"],.page[data-view="contact"],.page[data-view="touch"],.page[data-view="thanks"]{justify-items:center;text-align:center}
+.page[data-view="soon"],.page[data-view="about"],.page[data-view="contact"],.page[data-view="touch"],.page[data-view="thanks"]{justify-items:center;text-align:center}
 /* stay in touch: one line, one field, one button */
 .touch{display:grid;justify-items:center;width:100%;row-gap:var(--in);margin-top:var(--u)}
 .touch .field{width:50%;height:22px;border-bottom:1px solid var(--fg)}
@@ -223,6 +224,14 @@ footer nav{display:flex;justify-content:center;column-gap:calc(var(--u)*1.5);wid
 .slider.drag{scroll-snap-type:none}
 .track{transform:none;transition:opacity .15s ease}
 .track img{scroll-snap-align:center;scroll-snap-stop:always}
+/* releasing soon: the mark, one square, one line, one field. No name, no footer. */
+body[data-at="soon"] .mast,body[data-at="soon"] footer{display:none}
+.soon{row-gap:var(--in);padding:var(--in) 0}
+.soon .mark{height:calc(var(--u)*3);width:auto;color:var(--hot);overflow:visible}
+.soon .sq{width:min(100%,calc(var(--u)*18));aspect-ratio:1;background:#3a3a3a;overflow:hidden}
+.soon .sq video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.soon p{margin:0}
+.soon .touch{margin-top:0}
 </style>
 </head>
 <body>
@@ -236,6 +245,18 @@ footer nav{display:flex;justify-content:center;column-gap:calc(var(--u)*1.5);wid
   <!-- the book -->
   <section class="hero" data-view="shop" id="hero" aria-label="Book"></section>
   <div class="shop" data-view="shop" id="album"></div>
+
+  <!-- releasing soon -->
+  <div class="page soon" data-view="soon">
+    <span id="soon-mark"></span>
+    <div class="sq"><video src="/assets/soon.mp4" poster="/assets/soon.jpg" muted loop autoplay playsinline preload="auto" aria-hidden="true"></video></div>
+    <p>DNM VOL. 1 RELEASING SOON</p>
+    <form class="touch" id="soon-form" novalidate>
+      <label class="field"><input type="email" name="email" placeholder="email" autocomplete="email" inputmode="email" aria-label="Email" required></label>
+      <button type="submit" class="add">Sign up</button>
+      <span class="msg" role="status"></span>
+    </form>
+  </div>
 
   <!-- contact -->
   <div class="page" data-view="contact">
@@ -310,18 +331,20 @@ document.addEventListener("pointerdown",e=>{
 document.addEventListener("pointerout",e=>{ if(lastHover && !lastHover.contains(e.relatedTarget)) lastHover=null; });
 
 /* ---------- views (plain #anchors, same document) ---------- */
-const VIEWS=["shop","contact","touch","thanks","checkout"];
+// SOON: before release the front door is the "releasing soon" page and the book page lives at /vol1. Set to false on release day.
+const SOON=true, HOME=SOON?"soon":"shop";
+const VIEWS=["shop","contact","touch","thanks","checkout","soon"];
 // on the real site each page has a plain address (/about, /checkout); anywhere else, and for old links, the #name form still works
 const CLEAN=/^https?:$/.test(location.protocol)&&/^(localhost|127\.0\.0\.1|(www\.)?exitnode\.cc|[a-z0-9-]+\.vercel\.app)$/.test(location.hostname);
-const PATHS={touch:"newsletter"}, FROM={newsletter:"touch"};
-const urlOf=v=>{ v=v&&v!=="shop"?v:""; return CLEAN?"/"+(PATHS[v]||v):location.pathname+(v?"#"+v:""); };
+const PATHS={touch:"newsletter",shop:"vol1"}, FROM={newsletter:"touch",vol1:"shop"};
+const urlOf=v=>{ v=v||HOME; v=v===HOME?"":v; return CLEAN?"/"+(PATHS[v]||v):location.pathname+(v?"#"+v:""); };
 function viewNow(){
   const h=location.hash.slice(1); if(VIEWS.includes(h)) return h;
   if(CLEAN){ const p=location.pathname.replace(/^\/+|\/+$/g,""), v=FROM[p]||p; if(VIEWS.includes(v)) return v; }
-  return "shop";
+  return HOME;
 }
 function openView(v){
-  if(!CLEAN){ location.hash=v&&v!=="shop"?v:""; return; }
+  if(!CLEAN){ location.hash=v&&v!==HOME?v:""; return; }
   history.pushState(null,"",urlOf(v)); dispatchEvent(new Event("hashchange"));
 }
 if(CLEAN){
@@ -355,7 +378,7 @@ const listEl=document.getElementById("hero");
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.getElementById("home").addEventListener("click",e=>{
   e.preventDefault();
-  if(document.body.dataset.at!=="shop"){ if(CLEAN) openView(""); else { history.pushState(null,"",location.pathname+location.search); route(); requestAnimationFrame(snap); } }
+  if(document.body.dataset.at!=="shop"){ if(CLEAN||SOON) openView("shop"); else { history.pushState(null,"",location.pathname+location.search); route(); requestAnimationFrame(snap); } }
   scrollTo({top:0,behavior:calm?"auto":"smooth"});
 });
 document.getElementById("back").addEventListener("click",e=>{ e.preventDefault(); document.getElementById("home").click(); });
@@ -433,13 +456,20 @@ addEventListener("hashchange",hideLine); addEventListener("popstate",hideLine); 
 /* ---------- newsletter ---------- */
 const SIGNUP="/api/newsletter";
 const subscribe=(email,source)=>fetch(SIGNUP,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,source})});
-document.getElementById("touch").addEventListener("submit",e=>{
+document.querySelectorAll("form.touch").forEach(F=>F.addEventListener("submit",e=>{
   e.preventDefault();
   const f=e.target, m=f.querySelector(".msg"), v=f.email.value.trim();
   if(!/^\S+@\S+\.\S+$/.test(v)){ m.textContent="That email doesn't look right"; return; }
   m.textContent="One moment";
-  subscribe(v,"page").then(r=>{ if(!r.ok) throw 0; f.reset(); m.textContent="You're in."; }).catch(()=>{ m.textContent="Didn't go through, try again"; });
-});
+  subscribe(v,f.id==="soon-form"?"soon":"page").then(r=>{ if(!r.ok) throw 0; f.reset(); m.textContent="You're in."; }).catch(()=>{ m.textContent="Didn't go through, try again"; });
+}));
+// releasing soon: the mark is the one from the footer; the video only plays while that page is showing
+(function(){
+  const m=document.querySelector(".peace").cloneNode(true); m.setAttribute("class","mark"); document.getElementById("soon-mark").replaceWith(m);
+  const v=document.querySelector(".soon video"); v.muted=true;
+  const sync=()=>{ if(document.body.dataset.at==="soon") v.play().catch(()=>{}); else v.pause(); };
+  addEventListener("hashchange",sync); addEventListener("popstate",sync); sync();
+})();
 
 /* ---------- checkout (our own pages; the card fields are Stripe's, the amount is set on the server) ---------- */
 const EU="AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split(" ");
