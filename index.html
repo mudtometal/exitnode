@@ -9,7 +9,8 @@
 *{box-sizing:border-box;margin:0}
 body{background:#fff;color:#111;font:13px/18px Helvetica,Arial,sans-serif;padding:16px}
 a{color:inherit}
-h2{font:inherit;margin:44px 0 10px}
+h2{font:inherit;margin:44px 0 0}
+.t{color:#888;margin-bottom:10px}
 form{display:flex;gap:10px;max-width:460px}
 input{flex:1;min-width:0;font:16px/24px Helvetica,Arial,sans-serif;border:0;border-bottom:1px solid #111;border-radius:0;padding:4px 0;background:none;outline:0}
 button{font:inherit;background:none;border:1px solid #111;border-radius:0;padding:4px 14px;color:inherit;cursor:pointer}
@@ -31,12 +32,19 @@ button{font:inherit;background:none;border:1px solid #111;border-radius:0;paddin
 <script>
 // Videos that ship with the page. Paste-ins are kept in this browser only.
 const WALL=[
- ["GTA book, @publicjoker",[
+ ["GTA book, @publicjoker","Hand, book, one line of text held the whole way.",[
   ["7617863090742283542","480K views"],["7614894696644594966","455K"],["7686516574802545942","198K"],["7617074830768082198","125K"],
   ["7689189158182587670","91K"],["7710588266776497430","54K"],["7543385716982762774","48K"],["7689887248136850710","46K"],
   ["7659855667649498371","37K"],["7636900391292128534","31K"],["7690610968547609878","30K"],["7606873400673438998","20K"]]],
- ["Ecco2k",[
-  ["7706624715246390560","Echo 7-inches"],["7573757614849379616","crush resist vinyl"],["7362133581004590368","E on CD, a fan's"],["7670694446740114702","vinyl, a fan's"]]]
+ ["Ecco2k, @aloegarten","A place first, then the thing. He never explains it.",[
+  ["Dfknw0luh7v","Echo 7-inches, 839K","reel"],["DRKo8t4DI9K","crush resist vinyl, 524K","reel"],["CoF2K9JAHcE","PXE CD, 309K","reel"],
+  ["C2THolFyyxs","a box of tape on a roof, 568K","reel"],["DF0mG1SzW5M","the tape again, 614K","reel"]]],
+ ["550BC","No book in the video. Raw footage, title in the middle.",[
+  ["DWmdqN_jO7P","Cuatro Letras, 1.5M","reel"],["DOqpFZODKi3","Watch Rippers, 139K","reel"],["DCUkRbOuxsR","Cartelgram, 91K","reel"],
+  ["DZAzFgCMrSN","Favela Narco Pets, 79K","reel"],["DexClvpxLZR","Oxy-Ace & RS6, 71K","reel"]]],
+ ["Masala Noir","Same table, same hand, every book. These get 20K, their cover graphics get 1K.",[
+  ["C0WWaCZt1OJ","Cigarette Packs, 24K","reel"],["Cy3k7LJsM3o","Rave Flyers, 23K","reel"],["C0EU17St3B8","Blank Tapes, 21K","reel"],
+  ["DKHH7srNOQ3","the stack, 9K","reel"],["CzzGbyevlVx","in the hand, 9K","reel"]]]
 ];
 const m=document.getElementById("m"), say=document.getElementById("say"), KEY="wall";
 let mine=[]; try{ mine=JSON.parse(localStorage.getItem(KEY))||[] }catch(e){}
@@ -72,14 +80,14 @@ addEventListener("message",e=>{
   if(e.data.type==="onPlayerReady"){ send(f,"mute"); send(f,"play"); }
   if(e.data.type==="onStateChange"&&e.data.value===0){ send(f,"seekTo",0); send(f,"play"); }
 });
-function sec(name,nodes){ const h=document.createElement("h2"), g=document.createElement("div"); h.textContent=name; g.className="g"; g.append(...nodes); const s=document.createElement("section"); s.append(h,g); return s; }
+function sec(name,line,nodes){ const p=document.createElement("p"), h=document.createElement("h2"), g=document.createElement("div"); h.textContent=name; g.className="g"; p.className="t"; p.textContent=line; g.append(...nodes); const s=document.createElement("section"); s.append(h,p,g); return s; }
 let own=null;
 function drawOwn(){
   if(loud&&own&&own.contains(loud)) loud=null;
-  const n=mine.length?sec("Yours",mine.map((x,i)=>tile(x.id,"",x.ig,()=>{ mine.splice(i,1); keep(); drawOwn(); }))):null;
+  const n=mine.length?sec("Yours","",mine.map((x,i)=>tile(x.id,"",x.ig,()=>{ mine.splice(i,1); keep(); drawOwn(); }))):null;
   if(own) own.remove(); own=n; if(n) m.prepend(n);
 }
-WALL.forEach(([n,l])=>m.append(sec(n,l.map(x=>tile(x[0],x[1])))));
+WALL.forEach(([n,t,l])=>m.append(sec(n,t,l.map(x=>tile(x[0],x[1],x[2])))));
 drawOwn();
 document.getElementById("f").onsubmit=e=>{
   e.preventDefault(); const u=document.getElementById("u"), t=u.value.trim(); say.textContent="";
