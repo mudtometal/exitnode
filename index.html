@@ -18,6 +18,10 @@ button{font:inherit;background:none;border:1px solid #111;border-radius:0;paddin
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px 10px}
 .v{position:relative;aspect-ratio:9/16;background:#eee;overflow:hidden}
 .v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* Instagram: only the video shows, its frame is cropped off. Tall ones sit in a 4:5 box with bars, so they are blown up to fill. */
+.v.ig iframe{width:142.3%;left:-21.15%;top:-54px;height:1500px;inset-inline-end:auto;bottom:auto;right:auto}
+.v.wide iframe{width:100%;left:0}
+.big{grid-column:span 2}
 .v button{position:absolute;inset:0;border:0;width:100%;height:100%;padding:0}
 .on .v{outline:2px solid #d3304f}
 .c{display:flex;justify-content:space-between;gap:8px;margin-top:5px}
@@ -37,8 +41,8 @@ const WALL=[
   ["7689189158182587670","91K"],["7710588266776497430","54K"],["7543385716982762774","48K"],["7689887248136850710","46K"],
   ["7659855667649498371","37K"],["7636900391292128534","31K"],["7690610968547609878","30K"],["7606873400673438998","20K"]]],
  ["Ecco2k, @aloegarten","A place first, then the thing. He never explains it.",[
-  ["Dfknw0luh7v","Echo 7-inches, 839K","reel"],["DRKo8t4DI9K","crush resist vinyl, 524K","reel"],["CoF2K9JAHcE","PXE CD, 309K","reel"],
-  ["C2THolFyyxs","a box of tape on a roof, 568K","reel"],["DF0mG1SzW5M","the tape again, 614K","reel"]]],
+  ["Dfknw0luh7v","Echo 7-inches, 839K","reel"],["DRKo8t4DI9K","crush resist vinyl, 524K","reel",1.77],["CoF2K9JAHcE","PXE CD, 309K","reel",1.77],
+  ["C2THolFyyxs","a box of tape on a roof, 568K","reel",1.47],["DF0mG1SzW5M","the tape again, 614K","reel"]]],
  ["550BC","No book in the video. Raw footage, title in the middle.",[
   ["DWmdqN_jO7P","Cuatro Letras, 1.5M","reel"],["DOqpFZODKi3","Watch Rippers, 139K","reel"],["DCUkRbOuxsR","Cartelgram, 91K","reel"],
   ["DZAzFgCMrSN","Favela Narco Pets, 79K","reel"],["DexClvpxLZR","Oxy-Ace & RS6, 71K","reel"]]],
@@ -58,10 +62,11 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{
   else if(f.src){ send(f,"pause"); if(loud===e.target) quiet(); }
 }),{rootMargin:"200px"});
 function quiet(){ if(!loud) return; send(loud.querySelector("iframe"),"mute"); loud.classList.remove("on"); loud=null; }
-function tile(id,label,ig,drop){
+function tile(id,label,ig,drop,wide){
   const d=document.createElement("div"), v=document.createElement("div"), f=document.createElement("iframe"), c=document.createElement("div");
   v.className="v"; c.className="c"; f.allow="autoplay; encrypted-media; fullscreen"; f.title=label||"video";
   f.dataset.src=ig?`https://www.instagram.com/${ig}/${id}/embed/`:`https://www.tiktok.com/player/v1/${id}?autoplay=1&loop=1&muted=1&controls=0&music_info=0&description=0&rel=0&play_button=0&volume_control=0&progress_bar=0&timestamp=0&fullscreen_button=0`;
+  if(ig&&!drop){ v.className="v ig"; f.scrolling="no"; if(wide){ v.className="v ig wide"; v.style.aspectRatio=wide; d.className="big"; } }
   v.append(f);
   if(!ig){ // tap for sound, tap again to mute
     const b=document.createElement("button"); b.setAttribute("aria-label","Sound on or off"); v.append(b);
@@ -87,7 +92,7 @@ function drawOwn(){
   const n=mine.length?sec("Yours","",mine.map((x,i)=>tile(x.id,"",x.ig,()=>{ mine.splice(i,1); keep(); drawOwn(); }))):null;
   if(own) own.remove(); own=n; if(n) m.prepend(n);
 }
-WALL.forEach(([n,t,l])=>m.append(sec(n,t,l.map(x=>tile(x[0],x[1],x[2])))));
+WALL.forEach(([n,t,l])=>m.append(sec(n,t,l.map(x=>tile(x[0],x[1],x[2],null,x[3])))));
 drawOwn();
 document.getElementById("f").onsubmit=e=>{
   e.preventDefault(); const u=document.getElementById("u"), t=u.value.trim(); say.textContent="";
