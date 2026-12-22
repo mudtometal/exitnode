@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>DNM Vol. 1 wall</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:#111;font:13px/18px Helvetica,Arial,sans-serif;padding:16px}
+a{color:inherit}
+h2{font:inherit;margin:44px 0 10px}
+form{display:flex;gap:10px;max-width:460px}
+input{flex:1;min-width:0;font:16px/24px Helvetica,Arial,sans-serif;border:0;border-bottom:1px solid #111;border-radius:0;padding:4px 0;background:none;outline:0}
+button{font:inherit;background:none;border:1px solid #111;border-radius:0;padding:4px 14px;color:inherit;cursor:pointer}
+#say{min-height:18px;margin-top:6px;color:#d3304f}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px 10px}
+.v{position:relative;aspect-ratio:9/16;background:#eee;overflow:hidden}
+.v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.v button{position:absolute;inset:0;border:0;width:100%;height:100%;padding:0}
+.on .v{outline:2px solid #d3304f}
+.c{display:flex;justify-content:space-between;gap:8px;margin-top:5px}
+.c button{border:0;padding:0;color:#888}
+@media(max-width:560px){body{padding:10px}.g{grid-template-columns:1fr 1fr;gap:14px 6px}}
+</style>
+</head>
+<body>
+<form id="f"><input id="u" placeholder="paste a TikTok or Instagram link" autocomplete="off" aria-label="Video link"><button>add</button></form>
+<p id="say" role="status"></p>
+<main id="m"></main>
+<script>
+// Videos that ship with the page. Paste-ins are kept in this browser only.
+const WALL=[
+ ["GTA book, @publicjoker",[
+  ["7617863090742283542","480K views"],["7614894696644594966","455K"],["7686516574802545942","198K"],["7617074830768082198","125K"],
+  ["7689189158182587670","91K"],["7710588266776497430","54K"],["7543385716982762774","48K"],["7689887248136850710","46K"],
+  ["7659855667649498371","37K"],["7636900391292128534","31K"],["7690610968547609878","30K"],["7606873400673438998","20K"]]],
+ ["Ecco2k",[
+  ["7706624715246390560","Echo 7-inches"],["7573757614849379616","crush resist vinyl"],["7362133581004590368","E on CD, a fan's"],["7670694446740114702","vinyl, a fan's"]]]
+];
+const m=document.getElementById("m"), say=document.getElementById("say"), KEY="wall";
+let mine=[]; try{ mine=JSON.parse(localStorage.getItem(KEY))||[] }catch(e){}
+const keep=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(mine)) }catch(e){} };
+const send=(f,type,value)=>f.contentWindow&&f.contentWindow.postMessage({"x-tiktok-player":true,type,value},"*");
+let loud=null;
+// load a player when it comes near the screen, stop it when it leaves
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  const f=e.target.querySelector("iframe");
+  if(e.isIntersecting){ if(!f.src) f.src=f.dataset.src; else send(f,"play"); }
+  else if(f.src){ send(f,"pause"); if(loud===e.target) quiet(); }
+}),{rootMargin:"200px"});
+function quiet(){ if(!loud) return; send(loud.querySelector("iframe"),"mute"); loud.classList.remove("on"); loud=null; }
+function tile(id,label,ig,drop){
+  const d=document.createElement("div"), v=document.createElement("div"), f=document.createElement("iframe"), c=document.createElement("div");
+  v.className="v"; c.className="c"; f.allow="autoplay; encrypted-media; fullscreen"; f.title=label||"video";
+  f.dataset.src=ig?`https://www.instagram.com/${ig}/${id}/embed/`:`https://www.tiktok.com/player/v1/${id}?autoplay=1&loop=1&muted=1&controls=0&music_info=0&description=0&rel=0&play_button=0&volume_control=0&progress_bar=0&timestamp=0&fullscreen_button=0`;
+  v.append(f);
+  if(!ig){ // tap for sound, tap again to mute
+    const b=document.createElement("button"); b.setAttribute("aria-label","Sound on or off"); v.append(b);
+    b.onclick=()=>{ const was=loud===d; quiet(); if(!was){ send(f,"unMute"); send(f,"play"); d.classList.add("on"); loud=d; } };
+  }
+  const s=document.createElement("span"), a=document.createElement("a");
+  s.textContent=label||""; a.textContent="open"; a.target="_blank"; a.rel="noopener";
+  a.href=ig?`https://www.instagram.com/${ig}/${id}/`:`https://www.tiktok.com/@x/video/${id}`;
+  c.append(s);
+  if(drop){ const x=document.createElement("button"); x.textContent="remove"; x.onclick=drop; c.append(x); }
+  c.append(a); d.append(v,c); io.observe(d); return d;
+}
+addEventListener("message",e=>{
+  if(e.origin!=="https://www.tiktok.com"||!e.data||!e.data["x-tiktok-player"]) return;
+  const f=[...document.querySelectorAll("iframe")].find(x=>x.contentWindow===e.source); if(!f) return;
+  if(e.data.type==="onPlayerReady"){ send(f,"mute"); send(f,"play"); }
+  if(e.data.type==="onStateChange"&&e.data.value===0){ send(f,"seekTo",0); send(f,"play"); }
+});
+function sec(name,nodes){ const h=document.createElement("h2"), g=document.createElement("div"); h.textContent=name; g.className="g"; g.append(...nodes); const s=document.createElement("section"); s.append(h,g); return s; }
+let own=null;
+function drawOwn(){
+  if(loud&&own&&own.contains(loud)) loud=null;
+  const n=mine.length?sec("Yours",mine.map((x,i)=>tile(x.id,"",x.ig,()=>{ mine.splice(i,1); keep(); drawOwn(); }))):null;
+  if(own) own.remove(); own=n; if(n) m.prepend(n);
+}
+WALL.forEach(([n,l])=>m.append(sec(n,l.map(x=>tile(x[0],x[1])))));
+drawOwn();
+document.getElementById("f").onsubmit=e=>{
+  e.preventDefault(); const u=document.getElementById("u"), t=u.value.trim(); say.textContent="";
+  const k=t.match(/tiktok\.com\/.*?(?:video|photo|v1)\/(\d{15,})/), g=t.match(/instagram\.com\/(?:[\w.]+\/)?(reel|p)s?\/([\w-]+)/);
+  if(!k&&!g){ say.textContent=/(vm|vt)\.tiktok|tiktok\.com\/t\//.test(t)?"That's a short link. Open it once and paste the long one.":"That isn't a TikTok or Instagram video link."; return; }
+  const x=k?{id:k[1]}:{id:g[2],ig:g[1]};
+  if(!mine.some(y=>y.id===x.id)){ mine.unshift(x); keep(); drawOwn(); }
+  u.value="";
+};
+</script>
+</body>
+</html>
