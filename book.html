@@ -224,10 +224,15 @@ footer nav{display:flex;justify-content:center;column-gap:calc(var(--u)*1.5);wid
 .slider.drag{scroll-snap-type:none}
 .track{transform:none;transition:opacity .15s ease}
 .track img{scroll-snap-align:center;scroll-snap-stop:always}
-/* releasing soon: the mark, one square, one line, one field. No name, no footer. */
-body[data-at="soon"] .mast,body[data-at="soon"] footer{display:none}
-.soon{row-gap:var(--in);padding:var(--in) 0}
-.soon .mark{height:calc(var(--u)*3);width:auto;color:var(--hot);overflow:visible}
+/* releasing soon: the mark up top, one square, one line, one field. No footer. */
+body[data-at="soon"] footer{display:none}
+/* the mark takes the name's place in the header, in black */
+.mast .mark{display:none;height:calc(var(--u)*2);width:auto;color:var(--fg);overflow:visible}
+body[data-at="soon"] .mast .mark{display:block}
+body[data-at="soon"] .mast span{display:none}
+body[data-at="soon"] .mast a{pointer-events:none}
+body[data-at="soon"] .mast{margin-bottom:0}
+.soon{row-gap:var(--in)}
 .soon .sq{width:min(100%,calc(var(--u)*18));aspect-ratio:1;background:#3a3a3a;overflow:hidden}
 .soon .sq video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .soon p{margin:0}
@@ -248,7 +253,6 @@ body[data-at="soon"] .mast,body[data-at="soon"] footer{display:none}
 
   <!-- releasing soon -->
   <div class="page soon" data-view="soon">
-    <span id="soon-mark"></span>
     <div class="sq"><video src="/assets/soon.mp4" poster="/assets/soon.jpg" muted loop autoplay playsinline preload="auto" aria-hidden="true"></video></div>
     <p>DNM VOL. 1 RELEASING SOON</p>
     <form class="touch" id="soon-form" novalidate>
@@ -465,7 +469,7 @@ document.querySelectorAll("form.touch").forEach(F=>F.addEventListener("submit",e
 }));
 // releasing soon: the mark is the one from the footer; the video only plays while that page is showing
 (function(){
-  const m=document.querySelector(".peace").cloneNode(true); m.setAttribute("class","mark"); document.getElementById("soon-mark").replaceWith(m);
+  const m=document.querySelector(".peace").cloneNode(true); m.setAttribute("class","mark"); document.querySelector(".mast .stack").append(m);
   const v=document.querySelector(".soon video"); v.muted=true;
   const sync=()=>{ if(document.body.dataset.at==="soon") v.play().catch(()=>{}); else v.pause(); };
   addEventListener("hashchange",sync); addEventListener("popstate",sync); sync();
